@@ -1,0 +1,60 @@
+{{- if .Values.ingress.enabled -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: wiki-ingress
+  labels:
+    app: wiki
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+  - http:
+      paths:
+      # Grafana endpoints - must come first for proper matching
+      - path: /grafana
+        pathType: Prefix
+        backend:
+          service:
+            name: grafana-service
+            port:
+              number: {{ .Values.grafana.port }}
+      # FastAPI endpoints
+      - path: /users
+        pathType: Prefix
+        backend:
+          service:
+            name: fastapi-service
+            port:
+              number: {{ .Values.fastapi.port }}
+      - path: /posts
+        pathType: Prefix
+        backend:
+          service:
+            name: fastapi-service
+            port:
+              number: {{ .Values.fastapi.port }}
+      - path: /user
+        pathType: Prefix
+        backend:
+          service:
+            name: fastapi-service
+            port:
+              number: {{ .Values.fastapi.port }}
+      - path: /metrics
+        pathType: Prefix
+        backend:
+          service:
+            name: fastapi-service
+            port:
+              number: {{ .Values.fastapi.port }}
+      # Root endpoint
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: fastapi-service
+            port:
+              number: {{ .Values.fastapi.port }}
+{{- end }}

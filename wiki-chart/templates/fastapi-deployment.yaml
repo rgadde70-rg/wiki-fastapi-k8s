@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fastapi
+  labels:
+    app: fastapi
+spec:
+  replicas: {{ .Values.fastapi.replicaCount }}
+  selector:
+    matchLabels:
+      app: fastapi
+  template:
+    metadata:
+      labels:
+        app: fastapi
+    spec:
+      containers:
+      - name: fastapi
+        image: {{ .Values.fastapi.image_name }}
+        imagePullPolicy: {{ .Values.fastapi.imagePullPolicy }}
+        ports:
+        - containerPort: {{ .Values.fastapi.port }}
+        env:
+        - name: DB_HOST
+          value: postgres-service
+        - name: DB_PORT
+          value: "{{ .Values.postgres.port }}"
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: POSTGRES_USER
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: POSTGRES_PASSWORD
+        - name: DB_NAME
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: POSTGRES_DB
+        resources:
+          limits:
+            cpu: {{ .Values.fastapi.resources.limits.cpu }}
+            memory: {{ .Values.fastapi.resources.limits.memory }}
+          requests:
+            cpu: {{ .Values.fastapi.resources.requests.cpu }}
+            memory: {{ .Values.fastapi.resources.requests.memory }}
+        livenessProbe:
+          httpGet:
+            path: /
+            port: {{ .Values.fastapi.port }}
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: {{ .Values.fastapi.port }}
+          initialDelaySeconds: 10
+          periodSeconds: 5

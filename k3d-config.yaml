@@ -1,0 +1,73 @@
+# k3d Configuration File for Wiki Cluster
+# This file defines the k3d cluster configuration for Part 2
+
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+
+# Cluster metadata
+metadata:
+  name: wiki-cluster
+
+# Number of server nodes (control plane)
+servers: 1
+
+# Number of agent nodes (workers)
+# Using 0 agents for resource efficiency (single-node cluster)
+agents: 0
+
+# Kubernetes API settings
+kubeAPI:
+  host: "0.0.0.0"
+  hostIP: "0.0.0.0"
+  hostPort: "6443"
+
+# Image to use for k3s
+image: rancher/k3s:v1.28.5-k3s1
+
+# Port mappings
+# Map container port 8080 to k3d loadbalancer port 80
+ports:
+  - port: 8080:80
+    nodeFilters:
+      - loadbalancer
+
+# Additional options for k3s server
+options:
+  k3d:
+    wait: true
+    timeout: "120s"
+    disableLoadbalancer: false
+    disableImageVolume: false
+  k3s:
+    extraArgs:
+      # Disable Traefik (we'll use NGINX Ingress instead)
+      - arg: --disable=traefik
+        nodeFilters:
+          - server:*
+      # Disable metrics-server to save resources
+      - arg: --disable=metrics-server
+        nodeFilters:
+          - server:*
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true
+
+# Resource limits for the cluster
+# Note: These are limits for k3s itself, not the workloads
+env:
+  - envVar: K3S_NODE_NAME=wiki-node
+    nodeFilters:
+      - server:*
+
+# Registry configuration (optional, for future use)
+# registries:
+#   create:
+#     name: wiki-registry
+#     host: "0.0.0.0"
+#     hostPort: "5000"
+
+# Volume mounts (optional, for persistent data)
+# volumes:
+#   - volume: /tmp/k3d/wiki-data:/var/lib/rancher/k3s/storage
+#     nodeFilters:
+#       - server:*

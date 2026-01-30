@@ -1,0 +1,54 @@
+# Exclude unnecessary files from Docker build context
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+*.db
+*.db-journal
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Claude
+.claude/
+
+# Locks (not needed for build)
+uv.lock
+
+# Test files
+test_api.sh
+
+# Documentation (already in subdirectories if needed)
+INSTALLATION_GUIDE.md
+RESOURCE_ALLOCATION.md
+PART1_CHECKLIST.md
+README.md
+
+# Development files
+.python-version
+main.py
+
+# Keep these directories
+!wiki-service/
+!wiki-chart/

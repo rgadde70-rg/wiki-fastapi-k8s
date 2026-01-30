@@ -1,0 +1,64 @@
+# FastAPI Service Configuration
+fastapi:
+  image_name: wiki-service:latest
+  imagePullPolicy: IfNotPresent
+  replicaCount: 1
+  port: 8000
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+# PostgreSQL Configuration
+postgres:
+  image: postgres:16-alpine
+  port: 5432
+  database: wikidb
+  username: postgres
+  password: postgres
+  storage: 1Gi
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+# Prometheus Configuration
+prometheus:
+  image: prom/prometheus:v2.48.0
+  port: 9090
+  scrapeInterval: 15s
+  storage: 2Gi
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
+# Grafana Configuration
+grafana:
+  image: grafana/grafana:10.2.2
+  port: 3000
+  adminUser: admin
+  adminPassword: admin
+  storage: 1Gi
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+# Ingress Configuration
+ingress:
+  enabled: true
+  className: nginx
+  host: localhost
